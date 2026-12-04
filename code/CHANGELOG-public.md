@@ -1,0 +1,3 @@
+# Changelog
+
+Initial import. The `mtxnet` package provides a guarded XRPL client that checks every endpoint, transaction type, transaction field and read-only RPC against fixed allowlists before anything is sent; an xrpl-py 5.2.0 backend that is imported lazily; testnet steps for DIDs, Credentials, Deposit Authorization, credential-gated payments, expected-failure cases, revocation and cleanup; an off-ledger fleet manager (device registry, per-device caps, payment-channel claim signing, daily settlement plans and local state files); seed loading and redaction; an append-only run log with sealed-prefix integrity checks; and read-only ledger reconciliation. The unittest suite runs against fake ledger backends and temporary directories and submits nothing.

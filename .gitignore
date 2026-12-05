@@ -116,6 +116,7 @@ research/
 /code/CHANGELOG.md
 /code/mtxnet/e?try_c.py
 /code/mtxnet/e?try_d.py
+/code/mtxnet/e?try_pilot.py
 /code/mtxnet/fleet_runner.py
 /code/mtxnet/fundgate.py
 /code/mtxnet/gitgate.py
@@ -130,6 +131,7 @@ research/
 /code/run.py
 /code/run_e?try_c.py
 /code/run_e?try_d.py
+/code/run_e?try_pilot.py
 /code/run_fleet.py
 /code/run_node.py
 /code/tests/e?tryc_fake.py
@@ -145,6 +147,7 @@ research/
 /code/tests/test_e?try_c_b2_carryover.py
 /code/tests/test_e?try_c_runner.py
 /code/tests/test_e?try_d_runner.py
+/code/tests/test_e?try_pilot_runner.py
 /code/tests/test_e?try_d_tx_hashes.py
 /code/tests/test_extra_checks.py
 /code/tests/test_faucet_streak.py

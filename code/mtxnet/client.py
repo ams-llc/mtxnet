@@ -160,12 +160,12 @@ class GuardedClient:
             r = call()
         except FaucetRefused as e:
             self.faucet_streak += 1
-            self._log.write("1", f"faucet refused ({self.faucet_streak} in a row): {what}: {e}"[:300])
+            self._log.write("1", f"faucet refused ({self.faucet_streak} in a row): {what}: {e}")
             if self.faucet_kill_after and self.faucet_streak >= self.faucet_kill_after:
-                raise Kill(f"faucet refused {self.faucet_streak} requests in a row")
+                raise Kill(f"faucet refused {self.faucet_streak} requests in a row") from e
             if self.faucet_stop_after and self.faucet_streak >= self.faucet_stop_after:
-                raise Stop(f"faucet refused {self.faucet_streak} requests in a row")
-            raise StepFailed(f"faucet refused: {what}")
+                raise Stop(f"faucet refused {self.faucet_streak} requests in a row") from e
+            raise StepFailed(f"faucet refused: {what}") from e
         self.faucet_streak = 0
         return r
 

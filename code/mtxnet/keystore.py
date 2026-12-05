@@ -68,7 +68,7 @@ def env_name(key):
 
 
 def map_fund_seed_path(fund_path_str, testnet_root):
-    """Map the FUND-named seed file (a C:\\ path under the real testnet root) into the
+    """Map the FUND-named seed file (a path under the real testnet root, config.DEFAULT_TESTNET_ROOT) into the
     testnet root in use. Refuse anything outside the testnet root or not named .env."""
     want = PureWindowsPath(fund_path_str)
     real_root = PureWindowsPath(str(_config.DEFAULT_TESTNET_ROOT))   # site setting (Q4)

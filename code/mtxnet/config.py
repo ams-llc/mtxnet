@@ -52,7 +52,7 @@ ALLOWED_RPC = frozenset({
 
 # Every read-only RPC any run authorization so far has named (design rw6 / long-run draft L7).
 # The list in force is parsed from the run authorization; this set only bounds what the parser accepts.
-KNOWN_RPC = frozenset(ALLOWED_RPC | {"server_info", "ledger_entry", "ledger", "fee", "account_channels", "channel_verify"})
+KNOWN_RPC = frozenset(ALLOWED_RPC | {"server_info", "ledger_entry", "ledger", "fee", "account_channels", "channel_verify", "server_definitions"})
 # Calls xrpl-py 5.2.0 itself makes inside autofill_and_sign / submit_and_wait
 # (asyncio/clients/client.py L73 server_info; asyncio/ledger/main.py L25 ledger, L97 fee;
 # reliable_submission.py submit + tx). The real backend needs all of them on the FUND list.

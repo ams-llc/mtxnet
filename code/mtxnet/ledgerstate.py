@@ -17,6 +17,12 @@ verify() refuses when:
 A fund with neither genesis nor seal is a first-ever run (bootstrap): allowed, and the first
 seal() records genesis. Check-only never writes.
 
+R15 (DESIGN-repath-g 781FB300): fund-genesis.json and fund-state.json stay history; nothing is rekeyed.
+verify() and status_line() look up the marker and seal for every id in pol.history_ids, current id
+first. A fund whose current id has neither but whose legacy id has one is checked by the rules above
+against that legacy record: 'sealed' or a tamper Refusal, never 'bootstrap'. seal() then writes the
+current id's marker with "legacy": [legacy ids found] and never edits an existing marker.
+
 Residual risk: someone who deletes RUNLOG*.md, fund-state.json AND fund-genesis.json
 together resets the counters; one disk cannot prove a file never existed. The signed Date
 per entry, the operator's own copy of the RUNLOG and the relay notes are the outside record."""
@@ -62,6 +68,7 @@ class Integrity:
         self.names = list(runlog_names)
         self.state_p = self.root / cfg.FUND_STATE_NAME
         self.gen_p = self.root / cfg.GENESIS_NAME
+        self.verified_id = None                         # R15: set by verify()
 
     def history(self, ids):
         h = FundHistory()
@@ -73,13 +80,28 @@ class Integrity:
                     setattr(h, k, getattr(h, k) + getattr(x, k))
         return h
 
+    @staticmethod
+    def _ids(pol):
+        return [pol.fund_id] + [i for i in getattr(pol, "history_ids", ()) if i != pol.fund_id]
+
+    def _record(self, pol, gen, st):
+        """R15: (id, marker, seal) of the current id if it has either, else of the first legacy id that has."""
+        gf, sf = (gen or {}).get("funds", {}), (st or {}).get("funds", {})
+        for fid in self._ids(pol):
+            if gf.get(fid) is not None or sf.get(fid) is not None:
+                return fid, gf.get(fid), sf.get(fid)
+        return pol.fund_id, None, None
+
+    def _legacy(self, pol, gen, st):
+        gf, sf = (gen or {}).get("funds", {}), (st or {}).get("funds", {})
+        return [i for i in self._ids(pol)[1:] if gf.get(i) is not None or sf.get(i) is not None]
+
     def verify(self, pol):
         """Return 'bootstrap' (first-ever: genesis not yet recorded) or 'sealed'."""
-        fid = pol.fund_id
         gen = _load(self.gen_p, "genesis markers")
         st = _load(self.state_p, "fee count")
-        g = (gen or {}).get("funds", {}).get(fid)
-        s = (st or {}).get("funds", {}).get(fid)
+        fid, g, s = self._record(pol, gen, st)          # R15 (repath-g)
+        self.verified_id = fid
         sealed = isinstance(s, dict) and "runlogs" in s
         if g and st is None:
             raise Refusal(f"tamper: {cfg.GENESIS_NAME} records fund {fid} (first seen {g.get('created')}) "
@@ -116,12 +138,20 @@ class Integrity:
         fid = pol.fund_id
         now = datetime.datetime.now().isoformat(timespec="seconds")
         gen = _load(self.gen_p, "genesis markers") or {"version": 1, "funds": {}}
-        if fid not in gen["funds"]:
-            gen["funds"][fid] = {"created": now, "entry": pol.fund_key[0], "date": pol.fund_key[1]}
-            _write(self.gen_p, gen)
         st = _load(self.state_p, "fee count") or {"version": 1, "funds": {}}
+        legacy = self._legacy(pol, gen, st)             # R15 (repath-g)
+        if fid not in gen["funds"]:
+            marker = {"created": now, "entry": pol.fund_key[0], "date": pol.fund_key[1]}
+            if legacy:
+                marker["legacy"] = legacy
+            gen["funds"][fid] = marker
+            _write(self.gen_p, gen)
         f = st["funds"].setdefault(fid, {"fees": 0, "tx": 0, "sends": []})
-        old = f.get("counters", {})
+        old = dict(f.get("counters", {}))
+        for lid in legacy:                               # R15: a path move never lowers a sealed counter
+            lc = (st["funds"].get(lid) or {}).get("counters", {})
+            for k in COUNTERS:
+                old[k] = max(int(old.get(k, 0)), int(lc.get(k, 0)))
         h = self.history(pol.history_ids)
         f["counters"] = {k: max(getattr(h, k), int(old.get(k, 0))) for k in COUNTERS}
         runlogs = dict(f.get("runlogs", {}))
@@ -138,8 +168,10 @@ class Integrity:
 
 def status_line(root, names, pol):
     """For --check-only: never writes."""
-    v = Integrity(root, names).verify(pol)
+    integ = Integrity(root, names)
+    v = integ.verify(pol)                               # R15: through pol.history_ids
     if v == "bootstrap":
         return (f"counters: first-ever run for fund {pol.fund_id}; genesis would be recorded in "
                 f"{cfg.GENESIS_NAME} on the first real run (check-only writes nothing)")
-    return f"counters: sealed and verified ({cfg.FUND_STATE_NAME}, {cfg.GENESIS_NAME})"
+    via = "" if integ.verified_id in (None, pol.fund_id) else f"; legacy record {integ.verified_id} (R15)"
+    return f"counters: sealed and verified ({cfg.FUND_STATE_NAME}, {cfg.GENESIS_NAME}){via}"

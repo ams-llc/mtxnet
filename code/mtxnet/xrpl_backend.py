@@ -55,6 +55,7 @@ RPC_CLASSES = {
     "deposit_authorized": "DepositAuthorized", "tx": "Tx",
     "server_info": "ServerInfo", "ledger_entry": "LedgerEntry", "ledger": "Ledger", "fee": "Fee",
     "account_channels": "AccountChannels", "channel_verify": "ChannelVerify",     # live rw3 channel runs
+    "server_definitions": "ServerDefinitions",  # P1.0 retired-amendment capability check
 }
 
 
@@ -90,7 +91,7 @@ class XrplPyBackend:
         try:
             generate_faucet_wallet(self._client, wallet=wallet)
         except Exception as e:   # noqa: BLE001
-            raise FaucetRefused(f"{type(e).__name__}: {str(e)[:150]}")
+            raise FaucetRefused(faucet_failure_text(e))
 
     def wallet_from_seed(self, seed):
         from xrpl.wallet import Wallet
@@ -164,3 +165,35 @@ class XrplPyBackend:
                 raise AccountNotFound(params.get("account", ""))
             raise Stop(f"{method} failed: {r.result.get('error', r.result)}")
         return r.result
+
+
+def faucet_failure_text(e):
+    """top_up's FaucetRefused text: the exception type and its whole message (httpx's
+    "Client error '429 Too Many Requests' ..." stays first, so entry_pilot.http_429_in_cause still finds 429), then,
+    when the failure carries an HTTP response, its status, every response header (Retry-After included when sent)
+    and the full response body. Nothing is cut. Line breaks inside the body become LF so the RUNLOG row stays one
+    line (RunLog.write turns LF into a space); no other character changes."""
+    text = f"{type(e).__name__}: {e}"
+    try:
+        resp = getattr(e, "response", None)
+    except Exception:   # noqa: BLE001  (httpx raises RuntimeError when no response was set)
+        resp = None
+    if resp is None:
+        return text
+    try:
+        status = resp.status_code
+    except Exception:   # noqa: BLE001
+        status = "unknown"
+    try:
+        items = list(resp.headers.multi_items())
+    except Exception:   # noqa: BLE001
+        try:
+            items = list(resp.headers.items())
+        except Exception:   # noqa: BLE001
+            items = []
+    headers = "; ".join(f"{k}: {v}" for k, v in items)
+    try:
+        body = "\n".join(str(resp.text).splitlines())
+    except Exception as be:   # noqa: BLE001
+        body = f"(body unreadable: {type(be).__name__}: {be})"
+    return f"{text} :: HTTP status {status} :: headers: {headers} :: body: {body}"

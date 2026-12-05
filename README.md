@@ -38,4 +38,6 @@ The tests use fake ledger backends and temporary directories. They do not submit
 
 Copyright (c) 2026 Advanced Modern Solutions LLC. All rights reserved.
 
+Use of this software is governed by the MTXNET Evaluation License in [EVALUATION-LICENSE.md](EVALUATION-LICENSE.md). Downloading, installing, running or modifying it means you accept that license.
+
 Contact: dev@ams-llc.us

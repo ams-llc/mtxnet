@@ -1,4 +1,4 @@
-﻿"""Per-device software caps (design L67; research Caps). Enforced here only — not on-ledger."""
+﻿"""Per-device software caps . Enforced here only — not on-ledger."""
 from __future__ import annotations
 
 from dataclasses import dataclass

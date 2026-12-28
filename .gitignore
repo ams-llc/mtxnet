@@ -103,6 +103,11 @@ research/
 /code/tests/**/test_fee_ceiling.py
 /code/tests/**/test_fleet.py
 /code/tests/**/test_fleet_enforcement.py
+/code/tests/**/test_fleet_claim_balance.py
+/code/tests/**/test_fleet_endpoint_scope.py
+/code/tests/**/test_fleet_known_accounts.py
+/code/tests/**/test_fleet_ledger_accept.py
+/code/tests/**/test_fleet_payment_ceiling.py
 /code/tests/**/test_fund_*.py
 /code/tests/**/test_live_*.py
 /code/tests/**/test_rewrite.py
@@ -139,6 +144,8 @@ research/
 /code/tests/e?tryd_fake.py
 /code/tests/fleet_helpers.py
 /code/tests/gitgate_split_allowlist.txt
+/code/tests/gitgate_stage1_allowlist.txt
+/code/tests/gitgate_allowlist_base_gitignore.txt
 /code/tests/helpers.py
 /code/tests/live_helpers.py
 /code/tests/node_fake.py
@@ -155,6 +162,11 @@ research/
 /code/tests/test_fee_ceiling.py
 /code/tests/test_fleet.py
 /code/tests/test_fleet_enforcement.py
+/code/tests/test_fleet_claim_balance.py
+/code/tests/test_fleet_endpoint_scope.py
+/code/tests/test_fleet_known_accounts.py
+/code/tests/test_fleet_ledger_accept.py
+/code/tests/test_fleet_payment_ceiling.py
 /code/tests/test_fund_clock.py
 /code/tests/test_gates.py
 /code/tests/test_gitgate.py
@@ -174,3 +186,25 @@ research/
 /code/tests/test_split_gate.py
 /code/tests/test_stale_paths.py
 /code/tests/test_stale_wording.py
+/code/tests/test_fleet_container_runner.py
+/code/tests/test_fleet_s1_runner.py
+/code/tests/test_fleet_c2_runner.py
+
+# Fleet modules, container runners and tests that ship. They come after the runner patterns above,
+# so these lines override them; test_fleet_s1_runner.py and the other runner tests stay ignored.
+!/code/mtxnet/fleet_agent_runner.py
+!/code/mtxnet/fleet_aggregator_runner.py
+!/code/mtxnet/fleet_client_runner.py
+!/code/mtxnet/fleet_ledger_entry.py
+!/code/mtxnet/fleet_ledger_runner.py
+!/code/mtxnet/fleet_relay.py
+!/code/mtxnet/fleet_robot_runner.py
+!/code/mtxnet/fleet_runtime_runner.py
+!/code/mtxnet/fleet_s13.py
+!/code/mtxnet/fleet_s14.py
+!/code/mtxnet/fleet_service_runner.py
+!/code/tests/test_fleet_relay.py
+!/code/tests/test_fleet_s13.py
+!/code/tests/test_fleet_s14.py
+!/code/tests/test_fleet_s1_ledger.py
+!/code/requirements.txt

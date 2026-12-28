@@ -1,4 +1,4 @@
-﻿"""Off-ledger device registry (design L65, L41; FLEET-MANAGER-offledger-specs Registry)."""
+﻿"""Off-ledger device registry."""
 from __future__ import annotations
 
 import hashlib
@@ -26,7 +26,7 @@ class DeviceRecord:
         if not isinstance(self.tag, int) or not (0 <= self.tag <= TAG_MAX):
             raise Refusal(f"device tag must be UInt32 0..{TAG_MAX}, got {self.tag!r}")
         if self.tag == TAG_FLEET_SETTLEMENT:
-            raise Refusal(f"tag {TAG_FLEET_SETTLEMENT} is reserved for fleet settlement (design L43)")
+            raise Refusal(f"tag {TAG_FLEET_SETTLEMENT} is reserved for fleet settlement")
         if self.mode not in MODES:
             raise Refusal(f"device mode must be {sorted(MODES)}, got {self.mode!r}")
         if self.state not in STATES:
@@ -42,7 +42,7 @@ class DeviceRecord:
         if self.mode == MODE_ACCOUNT and not self.account:
             raise Refusal("account-mode device needs an XRPL account address (CredentialCreate Subject)")
         if self.mode == MODE_TAGGED and self.account:
-            raise Refusal("tagged-mode device must not carry an on-ledger account address (design L41)")
+            raise Refusal("tagged-mode device must not carry an on-ledger account address")
 
 
 class Registry:
@@ -90,5 +90,5 @@ class Registry:
         return hashlib.sha256(body).hexdigest()
 
     def did_uri(self) -> str:
-        """Fleet DIDSet URI = sha256 of the registry snapshot (design L65)."""
+        """Fleet DIDSet URI = sha256 of the registry snapshot."""
         return self.snapshot_sha256()

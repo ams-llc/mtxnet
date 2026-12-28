@@ -1,23 +1,23 @@
-"""Counter integrity for a run authorization (fleet review, blocker 2).
+"""Counter integrity for a run policy.
 
 Choice: append-only RUNLOG seals plus monotonic counters, with a genesis marker. Not a hash
 chain inside RUNLOG.md: the RUNLOG format stays as the operator's tooling and fund_history() read
 it, and a sealed prefix hash catches any edit, truncation or deletion of what was written.
 
-fund-state.json  (testnet\\ or node\\), per fund id:
+fund-state.json  (in the testnet or node root), per fund id:
     runlogs:  {"RUNLOG.md": {"size": <bytes>, "sha256": <hex of those first bytes>}, ...}
     counters: {"runs", "fees", "failures", "kills"}   (never decrease)
 fund-genesis.json, per fund id: {"created": <time>, "entry": <path|entry>, "date": <signed Date>}
 
 verify() refuses when:
-  * genesis names the fund but fund-state.json is missing, or has no sealed entry for it
-  * fund-state.json seals the fund but fund-genesis.json has no marker for it
+  * genesis names this fund id but fund-state.json is missing, or has no sealed entry for it
+  * fund-state.json seals this fund id but fund-genesis.json has no marker for it
   * a sealed RUNLOG is missing, shorter than sealed, or its sealed prefix changed
   * the RUNLOGs now show fewer runs / fees / failed steps / kills than the sealed counters
 A fund with neither genesis nor seal is a first-ever run (bootstrap): allowed, and the first
 seal() records genesis. Check-only never writes.
 
-R15 (DESIGN-repath-g 781FB300): fund-genesis.json and fund-state.json stay history; nothing is rekeyed.
+After the project move: fund-genesis.json and fund-state.json stay history; nothing is rekeyed.
 verify() and status_line() look up the marker and seal for every id in pol.history_ids, current id
 first. A fund whose current id has neither but whose legacy id has one is checked by the rules above
 against that legacy record: 'sealed' or a tamper Refusal, never 'bootstrap'. seal() then writes the

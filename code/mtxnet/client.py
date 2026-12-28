@@ -1,6 +1,6 @@
 """GuardedClient sits between the steps and any backend (real xrpl-py or the test
 fake). Every gate runs here, so the tests exercise the same checks the run uses:
-tx allowlist, RPC allowlist (parsed from FUND), expected result codes (strict funds
+tx allowlist, RPC allowlist (parsed from the run policy), expected result codes (strict funds
 kill on any difference), the test-fee cap (checked on the signed fee BEFORE submit),
 and faucet refusals in a row."""
 from dataclasses import dataclass
@@ -25,7 +25,7 @@ class TxOutcome:
         return self.code == "tesSUCCESS"
 
 
-# Entry S transaction rows (FIELD-FORMS.md L58-L64, gate batch review pass 3 B6)
+# Per-transaction log rows for the standing live run
 PENDING_WHAT = " signed, not yet submitted"     # pre-submit row: what "<TxType> signed, not yet submitted; expected X"
 PENDING_CODE = "pending"                         # its result code; the tx hash is the signed hash, the fee cell empty
 NOT_FINAL = "not final"                          # result code when submit raised after signing, or a prelim code
@@ -60,8 +60,8 @@ class GuardedClient:
         # fleet runner does one run per session and a refused request ends that run.
         self.faucet_streak = int(faucet_streak)
         self.rules = rules
-        # G11 (live rw3, channel runs): channel types and their rules; client fee ceiling (K-C8) and the per-run
-        # signed-transaction ceiling, both parsed from the run authorization (G9). None keeps testnet runs unchanged.
+        # Channel runs: channel types and their rules; client fee ceiling (K-C8) and the per-run
+        # signed-transaction ceiling, both parsed from the run policy. None keeps testnet runs unchanged.
         self.channel_ok = bool(channel_ok)
         self.channel = channel
         self.client_fee_ceiling = client_fee_ceiling
@@ -69,11 +69,11 @@ class GuardedClient:
         self.tx_run = 0
         # Live per-part fee sub-cap (C3b 10,000 drops): fees of earlier blocks of this part plus this run.
         self.part, self.part_fee_cap, self.part_fee_spent = part, part_fee_cap, int(part_fee_spent)
-        # Entry S Stop (rw4 L61): a Fee above the client fee ceiling is a Stop and the tx is not signed (the backend
+        # Standing live run: a Fee above the client fee ceiling is a Stop and the tx is not signed (the backend
         # checks the autofilled Fee before signing); "the faucet refusing two requests in a row" is a Stop.
         self.fee_ceiling_stop = bool(fee_ceiling_stop)
         self.faucet_stop_after = faucet_stop_after
-        # Entry S (gate batch review pass 3 B6): every signed tx gets a row with its hash before it is sent.
+        # Standing live run: every signed tx gets a row with its hash before it is sent.
         self.pending_rows = bool(pending_rows)
 
     def _fee_gate(self, fee):
@@ -92,7 +92,7 @@ class GuardedClient:
         check_tx(tx_type, fields, self._allowed, self._known(), self.rules, channel_ok=self.channel_ok,
                  channel=self.channel)
         if self.max_tx is not None and self.tx_run >= self.max_tx:
-            raise Refusal(f"{step} {tx_type}: {self.tx_run} signed transactions this run, the fund allows {self.max_tx}")
+            raise Refusal(f"{step} {tx_type}: {self.tx_run} signed transactions this run, the run policy allows {self.max_tx}")
         self.tx_run += 1
         if self.pending_rows:
             return self._submit_recorded(step, tx_type, fields, wallet, expect)
@@ -117,7 +117,7 @@ class GuardedClient:
             self.fee_run += int(fee)
 
     def _submit_recorded(self, step, tx_type, fields, wallet, expect):
-        """Entry S submit (FIELD-FORMS.md L58-L64). The backend signs, runs the fee gate, then calls on_signed: the
+        """Standing live run submit. The backend signs, runs the fee gate, then calls on_signed: the
         pre-submit row (result code 'pending', the signed hash, no fee) is written before anything is sent. Then the
         final row with the same hash. If submit raises after signing (a timeout or request failure while waiting
         for validation, a Stop from an unparseable answer, Ctrl-C), a row with result code 'not final', the same
@@ -155,7 +155,7 @@ class GuardedClient:
 
     def _faucet(self, call, what):
         if not self.faucet_allowed:
-            raise Refusal("FUND does not allow faucet requests")
+            raise Refusal("the run policy does not allow faucet requests")
         try:
             r = call()
         except FaucetRefused as e:
@@ -170,7 +170,7 @@ class GuardedClient:
         return r
 
     def new_funded_wallet(self):
-        """FUND: generate testnet-only keypairs; request test XRP from the faucet."""
+        """Generate testnet-only keypairs; request test XRP from the faucet."""
         return self._faucet(self._b.new_funded_wallet, "new account")
 
     def new_wallet(self):
@@ -178,7 +178,7 @@ class GuardedClient:
         return self._b.new_wallet()
 
     def top_up(self, wallet, name):
-        """FUND (long run): more test XRP only when an account is below reserve + N XRP."""
+        """Long run: more test XRP only when an account is below reserve + N XRP."""
         return self._faucet(lambda: self._b.top_up(wallet), f"top-up {name}")
 
     def wallet_from_seed(self, seed):

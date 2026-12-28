@@ -1,6 +1,6 @@
 """Kill checks run by the runner after every step. Pure functions of the step's facts.
 
-Design kill lines (DESIGN rewrite 5, "Kill line (facts)"):
+Stop conditions checked on the step facts:
  1. step-2 pre-check: DID, Credentials, DepositAuth or DepositPreauth not enabled.
  2. step 7: non-tes, or delivered_amount differs from the amount.
  3. any step 8 / step 9 payment succeeds while DEVICE_B is above reserve.

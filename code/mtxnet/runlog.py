@@ -3,7 +3,7 @@
 Long-run funds: one block per run, headed
     ## MTXNET run <n> (fund <fund_id>) started <time>
 fund_history() reads those blocks back so the fee cap, the failed-step total, the run
-count and "a kill" hold across sessions for the same run authorization."""
+count and "a stop" hold across sessions for the same run policy."""
 import datetime
 import re
 from dataclasses import dataclass, field
@@ -39,7 +39,7 @@ class RunLog:
         of = f" of {total}" if total else ""
         if part is not None and not PART_RE.fullmatch(str(part)):
             raise ValueError(f"RUNLOG part {part!r}: one of the live design's parts (C1, C3b, C2, C3a)")
-        pt = f" part {part}" if part else ""          # G10 (live rw3): after the existing text
+        pt = f" part {part}" if part else ""          # part label: after the existing text
         self._append(f"{head}\n## MTXNET run {run_no} (fund {fund}) started {ts}{of}{pt}\n\n{COLUMNS}")
         self.in_block = True
 
@@ -67,11 +67,11 @@ class FundHistory:
     fees: int = 0
     failures: int = 0
     kills: int = 0
-    # G10 (live rw3): per-part counters from the block head's " part X"; a block without one counts under None
+    # Per-part counters from the block head's " part X"; a block without one counts under None
     runs_by_part: dict = field(default_factory=dict)
     fees_by_part: dict = field(default_factory=dict)
-    last_part: Optional[str] = None                  # the part of the fund's last block
-    last_block_rows: list = field(default_factory=list)   # "what" cells of the fund's last block
+    last_part: Optional[str] = None                  # the part of the last run block
+    last_block_rows: list = field(default_factory=list)   # "what" cells of the last run block
 
 
 def fund_history(text, fund):
@@ -113,8 +113,8 @@ FAUCET_ANSWERED = (" generated and funded, address ", " topped up from faucet ("
 
 
 def faucet_streak(text, fund):
-    """Faucet refusals in a row among this fund's faucet requests (2026-10-21i-b; narrowed 2026-10-21j, review
-    blocker 2). Testnet kill line: "faucet refusing two requests in
+    """Faucet refusals in a row among this run's faucet requests (narrowed later to
+    faucet request rows only). Testnet stop condition: "faucet refusing two requests in
     a row". Only rows that record a faucet request count: a refusal row adds one, an answered request (an
     account generated and funded, or topped up from the faucet) ends the streak. A row with no faucet
     request, a finished step 1 included, leaves the streak as it is. The streak is read from the RUNLOG, so

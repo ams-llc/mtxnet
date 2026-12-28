@@ -1,10 +1,10 @@
 """Step 1: keys and faucet.
-- Seeds already present are loaded, never regenerated or overwritten (SCRIPTS rw3 L86-93).
+- Seeds already present are loaded, never regenerated or overwritten.
 - Missing accounts get a new ed25519 key + faucet funding, saved immediately one by one,
-  only if the FUND allows key generation.
+  only if the run policy allows key generation.
 - Long-run funds: an account gets a faucet top-up only when below reserve + N XRP
-  (FUND-draft-long-run.md L7). Two refusals in a row is a kill (L9), enforced by the client.
-- Writes the descriptor files step 3 hashes, if missing (SCRIPTS rw3 L95-98).
+  (the policy names N). Two refusals in a row is a stop, enforced by the client.
+- Writes the descriptor files step 3 hashes, if missing.
 Logs addresses only."""
 import json
 
@@ -22,7 +22,7 @@ def run(ctx):
     generated = []
     if missing:
         if not ctx.policy or not ctx.policy.keygen_allowed:
-            raise Stop("seeds missing for " + ", ".join(missing) + " and FUND does not allow key generation")
+            raise Stop("seeds missing for " + ", ".join(missing) + " and the run policy does not allow key generation")
         for n in missing:
             address, seed = ctx.client.new_funded_wallet()
             ctx.keys.save_one(n, seed)

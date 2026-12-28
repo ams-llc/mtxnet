@@ -1,4 +1,4 @@
-﻿"""FleetManager facade: registry + claim key + caps + settlement book (design L64-69)."""
+﻿"""FleetManager facade: registry + claim key + caps + settlement book."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -19,7 +19,7 @@ class FleetManager:
     claim_key: ClaimKey
     caps: CapTable
     book: SettlementBook
-    # Rotation (design live rw3, fleet_manager additions): every known claim key by public key, the key each
+    # Rotation: every known claim key by public key, the key each
     # channel is bound to, and the retired (deleted) channels. claim_key stays the active key.
     claim_keys: dict = field(default_factory=dict)
     channel_keys: dict = field(default_factory=dict)
@@ -65,7 +65,7 @@ class FleetManager:
         self.retired.add(ch)
 
     def key_view(self):
-        """(active claim public key, frozenset of keys bound to an open or retired channel): guards G11."""
+        """(active claim public key, frozenset of keys bound to an open or retired channel), used by the channel guard."""
         return self.claim_key.public_key, frozenset(self.channel_keys.values())
 
     def _key_for(self, channel_id: str) -> ClaimKey:
@@ -184,7 +184,7 @@ class FleetManager:
         from mtxnet.fleet_manager.constants import DEVICE_V1_HEX, MODE_ACCOUNT
         rec = self.registry.get(device_tag)
         if rec.mode != MODE_ACCOUNT:
-            raise Refusal("CredentialCreate prep only for account-mode devices (design L41)")
+            raise Refusal("CredentialCreate prep only for account-mode devices")
         if not rec.account:
             raise Refusal("account-mode device missing Subject account")
         return {

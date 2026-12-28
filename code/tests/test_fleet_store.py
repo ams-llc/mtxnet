@@ -1,4 +1,4 @@
-"""fleet_manager additions S1-S14 (DESIGN-live-recovery-reset.md rw3): _refuse_key_path parity, store.py
+"""fleet_manager additions S1-S14: _refuse_key_path parity, store.py
 save_state / load_state, claim-key rotation, bind / retire. Temp dirs and throwaway claim keys only."""
 import json
 import os

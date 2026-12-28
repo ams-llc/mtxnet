@@ -1,15 +1,15 @@
-"""Multisig signer keys for the node (DESIGN-fleet-and-node.md Part B, SignerListSet and
-submit_multisigned; fleet review: signer key custody).
+"""Multisig signer keys for the node (Part B: SignerListSet and
+submit_multisigned; signer key custody).
 
 Custody:
-  * one key per file: <NODE_ROOT>\\signers\\<FLEET>\\<SIGNER>.key
-    (<project root>\\node\\signers\\FLEET_A\\S1.key), holding exactly one line
+  * one key per file: <FLEET>\\<SIGNER>.key in the node's signer folder
+    (for example FLEET_A\\S1.key), holding exactly one line
     MTXNET_SIGNER_<FLEET>_<SIGNER>=<seed>
-  * never in testnet\\.env and never beside the fleet seeds: the store refuses a root other
+  * never in the testnet .env and never beside the fleet seeds: the store refuses a root other
     than config.NODE_ROOT and a signer folder that overlaps config.TESTNET_ROOT
   * the operator creates and holds the files on the operator's machine; nothing here prints, logs or returns a seed
     except load() to the signing code; key_report() gives names and presence only
-  * load() refuses to read any key unless <NODE_ROOT>\\signers\\.gitignore exists (a file),
+  * load() refuses to read any key unless the signer folder's .gitignore exists (a file),
     so key files cannot be committed by accident (2026-10-21c)
   * load() refuses a file with more than one key, a wrong variable name, a key equal to the
     master seed or deriving the master address, and one key used for two signers

@@ -1,4 +1,4 @@
-"""Reconcile (DESIGN-live-recovery-reset.md rw3, C3b.3 / C3b.6 and C3a.6 / C3a.8): compare the fleet records
+"""Reconcile (live-run steps C3b.3 / C3b.6 and C3a.6 / C3a.8): compare the fleet records
 (address map and expected ledger objects, no seeds) with what the ledger shows, read only.
 
 records = {"accounts": {NAME: address}, "objects": [record, ...]}; a record is one of

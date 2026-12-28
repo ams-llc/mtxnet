@@ -1,8 +1,8 @@
-"""Offline fake ledger for the fleet runner (DESIGN-fleet-and-node.md Part A). Extends the
+"""Offline fake ledger for the fleet runner (Part A). Extends the
 base fake with RequireDest (asfRequireDest 1 -> lsfRequireDestTag 0x00020000), DepositPreauth
 by address (Authorize / Unauthorize), Source/DestinationTag on Payment, and the `fee` read.
-The code for a Payment to a RequireDest account without a tag is not documented (design,
-'Could not verify'); the fake returns tecDST_TAG_NEEDED only so the runner has a code to record."""
+The code for a Payment to a RequireDest account without a tag is not documented (not
+verified); the fake returns tecDST_TAG_NEEDED only so the runner has a code to record."""
 from tests.fake_backend import BASE, FakeBackend
 
 LSF_REQUIRE_DEST = 0x00020000

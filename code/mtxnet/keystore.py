@@ -1,6 +1,6 @@
-"""Testnet seeds: loaded ONLY from <testnet root>\\.env (<project root>\\testnet\\.env,
-FUND L7 "seeds kept only in ..."). Never under code\\, never printed or logged, never
-overwritten. Nothing is read from testnet\\keys\\.
+"""Testnet seeds: loaded ONLY from the .env file in the testnet root (the run policy names
+that file). Never under the code folder, never printed or logged, never
+overwritten. Nothing is read from the testnet key folder.
 
 Variable names: the operator's names are not known to the code (the .env was never opened). The
 loader accepts, case-insensitively, for NAME in ISSUER, DEVICE_A, DEVICE_B, NOCRED:
@@ -9,15 +9,15 @@ and extra mappings via the environment variable MTXNET_SEED_NAMES, e.g.
   MTXNET_SEED_NAMES="<NAME>=<ENV VAR>,..." (example: ISSUER mapped to an issuer variable name)
 `key_report()` returns variable NAMES only, for --check-only.
 
-Fleet runner (DESIGN-fleet-and-node.md Part A): a separate namespace in the same file,
+Fleet runner (Part A): a separate namespace in the same file,
 MTXNET_FLEET_SEED_<FLEET_A|FLEET_B|DEV_A1|NOCRED>, exact names only. The old store skips
 those names (they are another runner's, not unrecognised); the fleet store reads only them,
 so neither runner ever reads, reuses or overwrites the other's seeds.
 
-Live runner (DESIGN-live-recovery-reset.md rw3): a third namespace, MTXNET_LIVE_SEED_<name> for
+Live runner: a third namespace, MTXNET_LIVE_SEED_<name> for
 config.LIVE_ACCOUNT_NAMES (live=True). The old and fleet stores skip it the same way.
 
-Entry S (standing entry, live=True, standing=True): the names config.LIVE_ACCOUNT_NAMES_S (S_C1_PAYER, ...),
+Standing live run (live=True, standing=True): the names config.LIVE_ACCOUNT_NAMES_S (S_C1_PAYER, ...),
 stored as MTXNET_LIVE_SEED_S_<name>. The S store skips the plain live names (MTXNET_LIVE_SEED_C1_PAYER ...) as
 another runner's (never mapped, loaded, counted, overwritten or deleted), and the plain live store skips the S_ names."""
 import os
@@ -68,16 +68,16 @@ def env_name(key):
 
 
 def map_fund_seed_path(fund_path_str, testnet_root):
-    """Map the FUND-named seed file (a path under the real testnet root, config.DEFAULT_TESTNET_ROOT) into the
+    """Map the policy-named seed file (a path under the real testnet root, config.DEFAULT_TESTNET_ROOT) into the
     testnet root in use. Refuse anything outside the testnet root or not named .env."""
     want = PureWindowsPath(fund_path_str)
     real_root = PureWindowsPath(str(_config.DEFAULT_TESTNET_ROOT))   # site setting (Q4)
     try:
         rel = want.relative_to(real_root)
     except ValueError:
-        raise Refusal(f"FUND names a seed file outside {real_root}: {fund_path_str}")
+        raise Refusal(f"the run policy names a seed file outside {real_root}: {fund_path_str}")
     if rel.parts != (".env",):
-        raise Refusal(f"seeds load only from {real_root}\\.env; FUND names {fund_path_str}")
+        raise Refusal(f"seeds load only from the environment file in {real_root}; the run policy names {fund_path_str}")
     return Path(testnet_root).joinpath(*rel.parts)
 
 
@@ -97,7 +97,7 @@ class KeyStore:
         if fleet and live:
             raise Refusal("a key store is the fleet store or the live store, not both")
         if standing and not live:
-            raise Refusal("the Entry S key store is a live store (live=True, standing=True)")
+            raise Refusal("this key store is a live store (live=True, standing=True)")
         self.fleet = bool(fleet) or bool(live)          # a namespaced store (exact prefixed names only)
         self.live = bool(live)
         self.standing = bool(standing)
@@ -109,7 +109,7 @@ class KeyStore:
         # 2026-10-29: refuse by NAME before any filesystem call. Lexical only (abspath/normcase);
         # no resolve, stat, exists or realpath runs on a path that is refused.
         if self.path.name != ".env" or _env_like_part(self.root) or _lex(self.path.parent) != _lex(self.root):
-            raise Refusal("seeds load only from <testnet root>\\.env")
+            raise Refusal("seeds load only from the environment file in the testnet root")
         c, r = _lex(code_root), _lex(self.path)
         if r.startswith(c.rstrip("\\/") + os.sep):
             raise Refusal("key store may not live inside the code folder")
@@ -120,7 +120,7 @@ class KeyStore:
         if rp.startswith(rc.rstrip("\\/") + os.sep) or rp.startswith(c.rstrip("\\/") + os.sep):
             raise Refusal("key store may not live inside the code folder (resolved path)")
         if os.path.basename(rp) != ".env" or _env_like_part(rr) or os.path.dirname(rp) != rr:
-            raise Refusal("seeds load only from <testnet root>\\.env (resolved path)")
+            raise Refusal("seeds load only from the environment file in the testnet root (resolved path)")
         self._seeds = {}
 
     def __repr__(self):

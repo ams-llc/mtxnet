@@ -23,12 +23,12 @@ The XRPL client is pinned to the testnet endpoint `https://s.altnet.rippletest.n
 
 ## Running the tests
 
-Requires Python 3.12 on Windows. xrpl-py 5.2.0 is needed only for `test_real_xrpl.py`, which is skipped when it is not installed.
+Requires Python 3.12 on Windows and xrpl-py 5.2.0, which `code/requirements.txt` pins with the other dependencies.
 
 ```powershell
 cd code
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install xrpl-py==5.2.0
+.venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe -m unittest discover -s tests -t .
 ```
 

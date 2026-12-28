@@ -3,7 +3,7 @@
 xrpl-py 5.2.0 raises XRPLReliableSubmissionException("Transaction failed: tecX") for a
 validated non-tesSUCCESS result, and "temX: <message>" for a malformed preliminary
 result (xrpl/asyncio/transaction/reliable_submission.py lines 43-114 at tag v5.2.0).
-The first testnet run (<project root>\\testnet\\RUNLOG.md) saw the first form.
+The first testnet run (see its run log) saw the first form.
 """
 import re
 

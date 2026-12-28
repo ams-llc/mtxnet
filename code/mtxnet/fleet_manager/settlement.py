@@ -1,4 +1,4 @@
-﻿"""Settlement book: per channel × device × day (design L68; research Settlement).
+﻿"""Settlement book: per channel × device × day.
 
 Tracks off-ledger cumulative claims. Daily settle emits ONE PaymentChannelClaim
 descriptor per channel (Balance = channel cumulative); no submit here.
@@ -61,7 +61,7 @@ class DailySettlePlan:
     balance_drops: int
     public_key: str
     signature_hex: str
-    # DestinationTag 0 reserved for fleet settlement when RequireDest (design L43).
+    # DestinationTag 0 reserved for fleet settlement when RequireDest.
     destination_tag: int = 0
 
 

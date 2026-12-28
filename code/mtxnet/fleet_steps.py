@@ -1,11 +1,11 @@
-"""Fleet runner steps: DESIGN-fleet-and-node.md rewrite 3, Part A steps 1-11 (XRPL testnet only).
-Part A of rewrite 3 is byte-identical to rewrite 1 (section SHA-256 a0aa70e0...f6f2 in rw1, rw2, rw3).
+"""Fleet runner steps: Part A steps 1-11 (XRPL testnet only).
+The Part A steps and their stop conditions are unchanged since the first version.
 
 Accounts FLEET_A (payer fleet, issuer of DEVICE_V1), FLEET_B (payee fleet: RequireDest,
 DepositAuth), DEV_A1 (account device of FLEET_A), NOCRED (negatives). Tagged devices A-7
 (SourceTag 7 on FLEET_A) and B-101 (DestinationTag 101 on FLEET_B).
 
-Each step returns facts; fleet_kill_check() applies the Part A kill lines. The client applies
+Each step returns facts; fleet_kill_check() applies the Part A stop conditions. The client applies
 the strict expected-code kill and the fee cap. State files carry a fleet- prefix so the first
 runner's files (cred_id.txt, DEVICE_*.descriptor.json) are never read or overwritten.
 
@@ -289,7 +289,7 @@ STEPS = {1: step1, 2: step2, 3: step3, 4: step4, 5: step5, 6: step6, 7: step7, 8
          10: step10, 11: step11}
 
 
-# ---------------------------------------------------------------- kill lines
+# ---------------------------------------------------------------- stop conditions
 def _require_tes(step, facts):
     bad = [t for t in facts.get("required_tes", []) if t["code"] != "tesSUCCESS"]
     if bad:
@@ -297,7 +297,7 @@ def _require_tes(step, facts):
 
 
 def fleet_kill_check(step, facts):
-    """DESIGN-fleet-and-node.md 'Kill line (facts)', Part A."""
+    """Part A stop conditions, checked against the step facts."""
     if step == 2:
         off = [k for k, v in facts["amendments"].items() if not v]
         if off:

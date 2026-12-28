@@ -1,4 +1,4 @@
-﻿"""Fleet claim key — separate from the fleet master (design L66; research Keys).
+﻿"""Fleet claim key — separate from the fleet master.
 
 PublicKey on PaymentChannelCreate = this claim key's public key (PayChannelCreate docs).
 Local sign/verify only; no RPC, no seed logging. Unit tests use tempfile seeds.
@@ -47,28 +47,28 @@ _FORBIDDEN_PARTS = frozenset({"signers", "keys", ".env"})
 
 
 def _refuse_key_path(path: str | Path, op: str, root: str | Path | None = None) -> Path:
-    """One path rule for load_claim_key, save_claim_key and store.py (design live rw3, fleet_manager additions).
+    """One path rule for load_claim_key, save_claim_key and store.py.
 
     Refuses any part (case-insensitive) named signers, keys or .env, and, when root is given, a path that is
-    not under root (testnet\\fleetmgr\\ for the live testnet run, node\\fleetmgr\\ for the live node run). Texts name the file only."""
+    not under root (the fleet-manager folder of the live run). Texts name the file only."""
     p = Path(path)
     bad = sorted({x for x in p.parts if x.lower() in _FORBIDDEN_PARTS})
     if bad:
-        raise Refusal(f"refusing to {op} {p.name}: a path part is {', '.join(bad)} (live keys\\, signers\\ or .env)")
+        raise Refusal(f"refusing to {op} {p.name}: a path part is {', '.join(bad)} (a protected folder or environment file)")
     if root is not None:
         try:
             p.resolve().relative_to(Path(root).resolve())
         except ValueError:
             raise Refusal(f"refusing to {op} {p.name}: not under the fleet manager root {Path(root).name}") from None
         if any(x.lower() in _FORBIDDEN_PARTS for x in Path(root).parts):
-            raise Refusal(f"refusing to {op} {p.name}: the root itself is under keys\\, signers\\ or .env")
+            raise Refusal(f"refusing to {op} {p.name}: the root itself is under a protected folder or environment file")
     return p
 
 
 def load_claim_key(path: str | Path | None = None, root: str | Path | None = None) -> ClaimKey:
     """Load from file (MTXNET_FLEETMGR_CLAIM=<seed> or raw seed line) or CLAIM_KEY_ENV.
 
-    Refuse missing/empty. Tests must pass a temp path — never the live testnet\\fleetmgr\\claim.key.
+    Refuse missing/empty. Tests must pass a temp path, never the live claim key file.
     With root given, the path is required (the environment form is refused) and must be under root.
     """
     if path is None and root is not None:
@@ -96,7 +96,7 @@ def load_claim_key(path: str | Path | None = None, root: str | Path | None = Non
 
 
 def save_claim_key(key: ClaimKey, path: str | Path, root: str | Path | None = None) -> Path:
-    """Write claim seed for test-only use. Parent dirs created. Never call on live keys\\.
+    """Write claim seed for test-only use. Parent dirs created. Never call on a live key folder.
     Refuses to overwrite an existing file that holds a different key."""
     p = _refuse_key_path(path, "write", root)
     if p.exists():
@@ -115,7 +115,7 @@ def save_claim_key(key: ClaimKey, path: str | Path, root: str | Path | None = No
 def encode_claim_payload(channel_id: str, amount_drops: int | str) -> bytes:
     """PaymentChannelClaim signing payload (channel + amount). Returns bytes for sign().
 
-    Docs: payment-channels; channel_verify. Amount is cumulative for the channel (design L42).
+    Docs: payment-channels; channel_verify. Amount is cumulative for the channel.
     """
     ch = _normalize_channel_id(channel_id)
     amt = _normalize_amount(amount_drops)

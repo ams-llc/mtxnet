@@ -1,7 +1,7 @@
-"""Fleet manager persistence (DESIGN-live-recovery-reset.md rw3, "New module store.py").
+"""Fleet manager persistence.
 
-save_state / load_state write and read one JSON file under a named root (testnet\\fleetmgr\\ for the live testnet run,
-node\\fleetmgr\\ for the live node run). The file holds no seed: public keys and key file names only. Key files sit
+save_state / load_state write and read one JSON file under a named root (the fleet-manager
+folder of the live run). The file holds no seed: public keys and key file names only. Key files sit
 beside it: the first key is claim.key, a rotated key claim-<first 16 hex of its public key>.key.
 Local files only: no RPC, faucet, submit or network.
 """

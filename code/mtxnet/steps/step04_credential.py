@@ -2,7 +2,7 @@
 CredentialAccept. Confirm lsfAccepted and record CRED_ID (ledger entry index).
 
 Deviation from SCRIPTS: SCRIPTS reads the entry with ledger_entry, which is not on the
-FUND read-only RPC list. account_objects (listed) returns the same entry with its
+run policy's read-only RPC list. account_objects (listed) returns the same entry with its
 index, because a Credential sits in the subject's owner directory."""
 from ..config import CRED_TYPE_HEX, LSF_ACCEPTED
 

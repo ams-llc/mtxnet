@@ -2,10 +2,10 @@ class Refusal(Exception):
     """A gate refused. Nothing was sent."""
 
 class Kill(Exception):
-    """A design kill line fired. End the run, wait for a new run authorization."""
+    """A stop condition fired. End the run and wait for a new run policy."""
 
 class Stop(Exception):
-    """Pause and report to the operator (design/PROJECT stop conditions)."""
+    """Pause and report to the operator (project stop conditions)."""
 
 class StepFailed(Exception):
     """A step did not reach its expected result. Counts toward the 8-failure ceiling."""

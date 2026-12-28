@@ -1,6 +1,6 @@
 ﻿# Fleet manager (off-ledger)
 
-Implements DESIGN-fleet-and-node.md § fleet-manager and research/FLEET-MANAGER-offledger-specs.md.
+Off-ledger fleet management for the device fleet: registry, claim keys, caps and settlement.
 
 ## Modules
 
@@ -14,13 +14,13 @@ Implements DESIGN-fleet-and-node.md § fleet-manager and research/FLEET-MANAGER-
 
 ## Key path (test-only)
 
-`<project root>\testnet\fleetmgr\claim.key` (untracked). Format:
+`claim.key` in the fleet-manager folder of the testnet root (untracked). Format:
 
 ```
 MTXNET_FLEETMGR_CLAIM=<seed>
 ```
 
-Or set env `MTXNET_FLEETMGR_CLAIM`. Unit tests use tempdirs only; they refuse `node\signers\` and `testnet\.env`.
+Or set env `MTXNET_FLEETMGR_CLAIM`. Unit tests use tempdirs only; they refuse signer key folders and `.env` files.
 
 ## XRPL primitives (docs opened)
 

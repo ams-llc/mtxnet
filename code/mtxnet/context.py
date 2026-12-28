@@ -52,8 +52,8 @@ class Context:
             raise Stop(f"account {addr} not found on the ledger (testnet reset?)")
 
     def reserve_params(self):
-        """base, per-object reserve in drops: from server_info when the FUND lists it
-        (SCRIPTS rw3 guard), otherwise the design's figures (1 + 0.2 XRP)."""
+        """base, per-object reserve in drops: from server_info when the run policy lists it
+        (guarded), otherwise the design's figures (1 + 0.2 XRP)."""
         if "server_info" in self.client.allowed_rpc:
             vl = self.client.request("server_info")["info"]["validated_ledger"]
             return (int(Decimal(str(vl["reserve_base_xrp"])) * 1_000_000),

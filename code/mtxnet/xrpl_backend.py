@@ -1,6 +1,6 @@
 """Real backend: xrpl-py 5.2.0, imported lazily (inside methods), never at module import.
 
-Class and field names follow SCRIPTS-testnet-run.md Block 0 and steps 1-10, checked
+Class and field names follow the run scripts' Block 0 and steps 1-10, checked
 against https://github.com/XRPLF/xrpl-py/tree/v5.2.0/xrpl.
 
 submit_and_wait in 5.2.0 raises XRPLReliableSubmissionException for any validated
@@ -9,7 +9,7 @@ results (xrpl/asyncio/transaction/reliable_submission.py). So this backend signs
 first (autofill_and_sign) to know the hash, then catches the exception and records
 the code, instead of crashing as SCRIPTS' send() would on steps 8-9.
 
-Entry S (gate batch review pass 3 B6): on_signed(tx_hash, fee) runs after signing and the fee gate and before anything is sent,
+Standing live run: on_signed(tx_hash, fee) runs after signing and the fee gate and before anything is sent,
 so the client can write the pre-submit row; any exception after that (a timeout or request failure in the
 reliable-submission wait, or a Stop from an unparseable message) reaches the client with that row already written.
 TxOutcome.final is False when the code is only a preliminary result (LastLedgerSequence passed): not proven final.
@@ -54,13 +54,13 @@ RPC_CLASSES = {
     "account_lines": "AccountLines", "account_offers": "AccountOffers",
     "deposit_authorized": "DepositAuthorized", "tx": "Tx",
     "server_info": "ServerInfo", "ledger_entry": "LedgerEntry", "ledger": "Ledger", "fee": "Fee",
-    "account_channels": "AccountChannels", "channel_verify": "ChannelVerify",     # live rw3 channel runs
+    "account_channels": "AccountChannels", "channel_verify": "ChannelVerify",     # live channel runs
     "server_definitions": "ServerDefinitions",  # P1.0 retired-amendment capability check
 }
 
 
 class XrplPyBackend:
-    LIBRARY_RPC = LIBRARY_RPC   # calls xrpl-py makes on its own; the FUND list must cover them
+    LIBRARY_RPC = LIBRARY_RPC   # calls xrpl-py makes on its own; the policy's RPC list must cover them
 
     def __init__(self, endpoint):
         self.endpoint = check_endpoint(endpoint)   # before any import or connection
@@ -114,7 +114,7 @@ class XrplPyBackend:
     def submit(self, tx_type, fields, wallet, fee_gate=None, gate_before_sign=False, on_signed=None):
         from xrpl.transaction import autofill_and_sign, submit_and_wait
         if gate_before_sign:
-            # Entry S Stop (rw4 L61): the autofilled Fee is checked before the tx is signed; above the client fee
+            # Standing live run: the autofilled Fee is checked before the tx is signed; above the client fee
             # ceiling the gate raises Stop and nothing is signed or sent.
             from xrpl.transaction import autofill, sign
             tx = autofill(self.build_tx(tx_type, fields), self._client)

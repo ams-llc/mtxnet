@@ -32,7 +32,7 @@ from mtxnet.fleet_manager import (
 )
 
 
-CHANNEL = "5DB01B7FFED6B67E6B0414DED11E051D2EE2B7619CE0EAA6286D67A3A4D5BDB3"
+CHANNEL = "5D" * 32
 DESC = "a" * 64
 PAYEE = "rPayeeExample111111111111111111111"
 NOW = datetime(2026, 10, 23, 18, 0, 0, tzinfo=timezone.utc)

@@ -20,7 +20,7 @@ from mtxnet.errors import Stop                                               # n
 from mtxnet.results import parse_result_code                                 # noqa: E402
 
 URL = "https://s.altnet.rippletest.net:51234/"
-CRED_ID = "48546EC661865009B9FF94C98F68FB92CA7ADC4A54D207C7AC5EECB018880390"
+CRED_ID = "CD" * 32
 
 
 def addresses():
@@ -170,7 +170,7 @@ class RealException(unittest.TestCase):
             fee = "10"
 
             def get_hash(self):
-                return "C118878370108D3E8EB7CF5C2027172B89F495B886B3E3B90AE36FEEB6F939C6"
+                return "EF" * 32
         msgs = ["Transaction failed: tecNO_PERMISSION", "boom without code"]
 
         def saw(tx, client):

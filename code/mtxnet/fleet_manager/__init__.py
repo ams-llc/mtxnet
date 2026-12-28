@@ -1,4 +1,4 @@
-﻿"""Off-ledger fleet manager (DESIGN-fleet-and-node.md § fleet-manager; FLEET-MANAGER-offledger-specs).
+﻿"""Off-ledger fleet manager.
 
 Unit-testable only: registry, claim key, caps, settlement book. No RPC, faucet, or submit.
 """
